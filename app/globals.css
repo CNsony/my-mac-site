@@ -24,3 +24,79 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Flip clock styles */
+.flipclock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.flip-sep {
+  font-weight: 600;
+  opacity: 0.7;
+}
+.flip-card {
+  position: relative;
+  width: 64px;
+  height: 88px;
+  perspective: 800px;
+  --card-h: 88px;
+  --half-h: 44px;
+  border-radius: 8px;
+  background: #2d3441;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25), inset 0 -2px 0 rgba(255,255,255,0.05);
+  color: #f4f5f8;
+  text-align: center;
+  overflow: hidden;
+}
+.flip-card__top,
+.flip-card__bottom,
+.flip-card__top-flip,
+.flip-card__bottom-flip {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  line-height: 44px;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  overflow: hidden;
+  /* Ensure overlays fully cover underlying digit to avoid double-upper rendering */
+  background-color: #2d3441;
+}
+.flip-card__top { top: 0; border-bottom: 1px solid rgba(255,255,255,0.08); z-index: 2; }
+.flip-card__bottom { bottom: 0; z-index: 1; }
+.flip-card__top-flip { top: 0; transform-origin: bottom; transform: rotateX(0); z-index: 4; display: none; }
+.flip-card__bottom-flip { bottom: 0; transform-origin: top; transform: rotateX(180deg); z-index: 3; display: none; }
+
+/* Subtle shading to enhance occlusion during flip */
+.flip-card__top-flip.animate { box-shadow: 0 6px 12px rgba(0,0,0,0.35) inset; }
+.flip-card__bottom-flip.animate { box-shadow: 0 -6px 12px rgba(0,0,0,0.35) inset; }
+
+/* Make the digit span fill full card height so we can crop halves */
+.flip-card .digit {
+  display: block;
+  height: var(--card-h);
+  line-height: var(--card-h);
+}
+.flip-card__top .digit,
+.flip-card__top-flip .digit { transform: translateY(0); }
+.flip-card__bottom .digit,
+.flip-card__bottom-flip .digit { transform: translateY(calc(-1 * var(--half-h))); }
+
+.flip-card__top-flip.animate { display: grid; animation: flipTop 0.65s forwards ease-in; }
+/* 底半翻起稍晚，让上半翻下时露出“新上半” */
+.flip-card__bottom-flip.animate { display: grid; animation: flipBottom 0.65s 0.32s forwards ease-out; }
+
+@keyframes flipTop {
+  0% { transform: rotateX(0deg); }
+  100% { transform: rotateX(-180deg); }
+}
+@keyframes flipBottom {
+  0% { transform: rotateX(180deg); }
+  100% { transform: rotateX(0deg); }
+}
